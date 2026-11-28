@@ -18,4 +18,5 @@ logs/
 .DS_Store
 target/
 test/
-/airflow/config/airflow.cfgtfplan
+/airflow/config/airflow.cfg
+tfplan
