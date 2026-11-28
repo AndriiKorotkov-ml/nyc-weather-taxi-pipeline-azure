@@ -1,9 +1,9 @@
 terraform {
-  backend "s3" {
-    bucket       = "andrii-nyc-taxi-weather-tfstate"
-    key          = "nyc-taxi-weather/terraform.tfstate"
-    region       = "eu-central-1"
-    encrypt      = true
-    use_lockfile = true
+  backend "azurerm" {
+    resource_group_name  = "rg-nyc-tfstate"
+    storage_account_name = "andriinyctfstate"
+    container_name       = "tfstate"
+    key                  = "nyc-taxi-weather/terraform.tfstate"
+    use_azuread_auth     = true
   }
 }
