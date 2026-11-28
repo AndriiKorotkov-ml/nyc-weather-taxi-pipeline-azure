@@ -1,7 +1,7 @@
-variable "region" {
-  description = "Region of aws"
+variable "location" {
+  description = "Region of azurerm"
   type        = string
-  default     = "eu-central-1"
+  default     = "germanywestcentral"
 }
 variable "project" {
   description = "project name"

@@ -1,12 +1,12 @@
 terraform {
   required_version = ">= 1.10"
   required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.0"
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
     }
   }
 }
-provider "aws" {
-  region = var.region
+provider "azurerm" {
+  features {}
 }
