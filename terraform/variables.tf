@@ -1,7 +1,7 @@
 variable "location" {
   description = "Region of azurerm"
   type        = string
-  default     = "germanywestcentral"
+  default     = "norwayeast"
 }
 variable "project" {
   description = "project name"
