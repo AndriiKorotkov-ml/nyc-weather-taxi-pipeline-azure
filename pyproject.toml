@@ -1,14 +1,13 @@
 [project]
 name = "end-to-end-nyc-taxi-weather-pipeline"
 version = "0.1.0"
-description = "Monthly NYC yellow taxi and weather data pipeline using AWS S3, Airflow, Databricks, and dbt."
+description = "Monthly NYC yellow taxi and weather data pipeline using Azure Blob Storage, Airflow, Databricks, and dbt."
 readme = "README.md"
 authors = [
     { name = "Andrii" }
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "boto3>=1.43.113",
     "dbt-core>=1.12.5",
     "dbt-databricks>=1.12.7",
     "python-dotenv>=0.9.9",
@@ -16,6 +15,8 @@ dependencies = [
     "pyarrow>=26.0.0",
     "pyspark>=4.2.0",
     "requests>=2.34.2",
+    "azure-storage-blob>=12.31.1",
+    "azure-identity>=1.27.0",
 ]
 [tool.uv]
 package = false

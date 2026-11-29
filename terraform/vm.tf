@@ -50,10 +50,23 @@ resource "azurerm_linux_virtual_machine" "airflow" {
 
 }
 
-resource "azurerm_role_assignment" "name" {
+resource "azurerm_role_assignment" "vm_lake" {
   scope                = azurerm_storage_container.lake.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azurerm_linux_virtual_machine.airflow.identity[0].principal_id
   principal_type       = "ServicePrincipal"
+}
 
+moved {
+  from = azurerm_role_assignment.name
+  to   = azurerm_role_assignment.vm_lake
+}
+
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_role_assignment" "me_lake" {
+  scope                = azurerm_storage_container.lake.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+  principal_type       = "User"
 }

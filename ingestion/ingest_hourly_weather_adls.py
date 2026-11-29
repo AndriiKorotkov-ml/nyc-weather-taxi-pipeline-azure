@@ -1,7 +1,6 @@
 from datetime import date
 from pathlib import Path
 
-import boto3
 import requests
 
 
@@ -31,7 +30,7 @@ def build_local_path(local_path: Path, start_date: str, end_date: str) -> Path:
     return local_path / f"start_date={start_date}" / f"end_date={end_date}" / "response.json"
 
 
-def build_weather_s3_key(path: str, start_date: str, end_date: str) -> str:
+def build_weather_blob_path(path: str, start_date: str, end_date: str) -> str:
     return path.format(start_date=start_date, end_date=end_date)
 
 
@@ -46,9 +45,3 @@ def fetch_to_local_weather(url: str, params: dict, dest_path: Path) -> None:
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         with open(dest_path, "wb") as f:
             f.write(response.content)
-
-
-def upload_weather_json_to_s3(bucket: str, filename: Path, s3_key: str) -> str:
-    s3_client = boto3.client("s3")
-    s3_client.upload_file(Filename=str(filename), Bucket=bucket, Key=s3_key)
-    return f"s3://{bucket}/{s3_key}"

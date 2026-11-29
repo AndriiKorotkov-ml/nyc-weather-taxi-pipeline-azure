@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @dag(
     dag_id="nyc_taxi_weather_ingestion_dag",
-    description="Ingest monthly NYC taxi and weather data into S3",
+    description="Ingest monthly NYC taxi and weather data into ADLS",
     start_date=datetime(2024, 1, 1, tzinfo=UTC),
     schedule=CronTriggerTimetable(
         "0 6 5 * *",
@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
             description="Optional month override; provide together with year",
         ),
     },
-    tags=["nyc", "taxi", "weather", "s3"],
+    tags=["nyc", "taxi", "weather", "adls"],
 )
 def nyc_taxi_weather_ingestion_dag():
     @task
@@ -105,27 +105,28 @@ def nyc_taxi_weather_ingestion_dag():
         return period
 
     @task
-    def ingest_taxi_to_s3(period: dict) -> dict:
+    def ingest_taxi_to_adls(period: dict) -> dict:
         from ingestion import config
-        from ingestion.ingest_yellow_NYC_to_s3 import (
-            build_taxi_s3_key,
+        from ingestion.adls import upload_to_adls
+        from ingestion.ingest_yellow_NYC_to_adls import (
+            build_taxi_blob_path,
             build_taxi_url,
             download_taxi_month,
-            upload_to_s3,
         )
         from ingestion.validate_fetched_data import validate_taxi_file
 
         year = period["year"]
         month = period["month"]
-        bucket = config.S3_BUCKET
+        account = config.AZURE_STORAGE_ACCOUNT
+        container = config.AZURE_STORAGE_CONTAINER
 
         url = build_taxi_url(
             url=config.TAXI_URL_TEMPLATE,
             year=year,
             month=month,
         )
-        s3_key = build_taxi_s3_key(
-            path=config.YELLOW_TAXI_S3_FILE_PATH_TEMPLATE,
+        blob_path = build_taxi_blob_path(
+            path=config.YELLOW_TAXI_BLOB_FILE_PATH_TEMPLATE,
             year=year,
             month=month,
         )
@@ -141,23 +142,21 @@ def nyc_taxi_weather_ingestion_dag():
                 required_columns=config.REQUIRED_TAXI_COLUMNS,
             )
             logger.info("Taxi validation passed: %s rows", row_number)
-            s3_uri = upload_to_s3(
-                bucket=bucket,
-                filename=str(local_path),
-                s3_key=s3_key,
+            taxi_uri = upload_to_adls(
+                account=account, container=container, filename=local_path, blob_path=blob_path
             )
-            logger.info("Taxi uploaded %s", s3_uri)
-        return {"s3_uri": s3_uri, "rows": row_number}
+            logger.info("Taxi uploaded %s", taxi_uri)
+        return {"blob_uri": taxi_uri, "rows": row_number}
 
     @task
-    def ingest_weather_to_s3(period: dict) -> dict:
+    def ingest_weather_to_adls(period: dict) -> dict:
         from ingestion import config
-        from ingestion.ingest_hourly_weather_s3 import (
+        from ingestion.adls import upload_to_adls
+        from ingestion.ingest_hourly_weather_adls import (
             build_local_path,
+            build_weather_blob_path,
             build_weather_param,
-            build_weather_s3_key,
             fetch_to_local_weather,
-            upload_weather_json_to_s3,
         )
         from ingestion.validate_fetched_data import (
             validate_json_weather_file,
@@ -165,7 +164,8 @@ def nyc_taxi_weather_ingestion_dag():
 
         start_date = period["start_date"]
         end_date = period["end_date"]
-        bucket = config.S3_BUCKET
+        account = config.AZURE_STORAGE_ACCOUNT
+        container = config.AZURE_STORAGE_CONTAINER
 
         params = build_weather_param(
             start_date=start_date,
@@ -175,8 +175,8 @@ def nyc_taxi_weather_ingestion_dag():
             timezone=config.WEATHER_TIMEZONE,
             hourly_variables=config.WEATHER_HOURLY_VARIABLES,
         )
-        s3_key = build_weather_s3_key(
-            path=config.WEATHER_S3_FILE_PATH_TEMPLATE,
+        blob_path = build_weather_blob_path(
+            path=config.WEATHER_BLOB_FILE_PATH_TEMPLATE,
             start_date=start_date,
             end_date=end_date,
         )
@@ -203,18 +203,16 @@ def nyc_taxi_weather_ingestion_dag():
             )
             logger.info("Weather vaildation passed: %s hourly records", records)
 
-            s3_uri = upload_weather_json_to_s3(
-                bucket=bucket,
-                filename=local_path,
-                s3_key=s3_key,
+            weather_uri = upload_to_adls(
+                account=account, container=container, filename=local_path, blob_path=blob_path
             )
-            logger.info("Weather uploaded: %s", s3_uri)
-        return {"s3_uri": s3_uri, "records": records}
+            logger.info("Weather uploaded: %s", weather_uri)
+        return {"blob_uri": weather_uri, "records": records}
 
     period = prepare_period()
 
-    taxi_result = ingest_taxi_to_s3(period)
-    weather_result = ingest_weather_to_s3(period)
+    taxi_result = ingest_taxi_to_adls(period)
+    weather_result = ingest_weather_to_adls(period)
 
     run_databricks_job = DatabricksRunNowOperator(
         task_id="run_databricks_job",

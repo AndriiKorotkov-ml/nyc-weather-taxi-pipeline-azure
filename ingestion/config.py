@@ -24,16 +24,17 @@ YELLOW_TAXI_LOCAL_PATH_TEMPLATE = (
     DATA_DIR / "raw/taxi/yellow" / "yellow_tripdata_{year}-{month:02d}.parquet"
 )
 WEATHER_LOCAL_PATH = DATA_DIR / "raw/weather/nyc"
-YELLOW_TAXI_S3_FILE_PATH_TEMPLATE = (
+YELLOW_TAXI_BLOB_FILE_PATH_TEMPLATE = (
     "bronze/taxi/yellow/year={year}/month={month:02d}/yellow_tripdata_{year}-{month:02d}.parquet"
 )
-WEATHER_S3_FILE_PATH_TEMPLATE = (
+WEATHER_BLOB_FILE_PATH_TEMPLATE = (
     "bronze/weather/location=nyc/start_date={start_date}/end_date={end_date}/response.json"
 )
 
-S3_BUCKET = os.getenv("S3_BUCKET")
-if not S3_BUCKET:
-    raise RuntimeError("S3_BUCKET is not set in .env")
+AZURE_STORAGE_ACCOUNT = os.getenv("AZURE_STORAGE_ACCOUNT")
+AZURE_STORAGE_CONTAINER = os.getenv("AZURE_STORAGE_CONTAINER", "lake")
+if not AZURE_STORAGE_ACCOUNT:
+    raise RuntimeError("AZURE_STORAGE_ACCOUNT is not set in .env")
 
 REQUIRED_TAXI_COLUMNS = {
     "tpep_pickup_datetime",

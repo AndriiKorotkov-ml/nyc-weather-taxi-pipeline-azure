@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from ingestion.ingest_hourly_weather_s3 import build_weather_param
-from ingestion.ingest_yellow_NYC_to_s3 import build_taxi_url
+from ingestion.ingest_hourly_weather_adls import build_weather_param
+from ingestion.ingest_yellow_NYC_to_adls import build_taxi_url
 from ingestion.validate_fetched_data import validate_json_weather_file
 
 
