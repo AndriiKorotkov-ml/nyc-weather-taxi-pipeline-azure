@@ -78,11 +78,11 @@ x-airflow-common:
     # The following line can be used to set a custom config file, stored in the local config folder
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     PYTHONPATH: ${PYTHONPATH}
-    S3_BUCKET: ${S3_BUCKET}
     DATA_DIR: ${DATA_DIR}
     DATABRICKS_JOB_ID: ${DATABRICKS_JOB_ID}
     AIRFLOW_CONN_DATABRICKS_DEFAULT: ${AIRFLOW_CONN_DATABRICKS_DEFAULT}
-    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+    AZURE_STORAGE_ACCOUNT: ${AZURE_STORAGE_ACCOUNT}
+    AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER}
   volumes:
     - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
     - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs

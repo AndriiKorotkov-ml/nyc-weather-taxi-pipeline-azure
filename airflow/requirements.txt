@@ -1,6 +1,6 @@
 apache-airflow-providers-databricks
-apache-airflow-providers-amazon
-boto3
+azure-storage-blob
+azure-identity
 requests
 pyarrow
 python-dotenv
