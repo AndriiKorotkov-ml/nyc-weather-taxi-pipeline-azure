@@ -22,3 +22,15 @@ output "ssh_command" {
   description = "How to connect to VM"
   value       = "ssh -i ~/.ssh/azure_airflow azureuser@${azurerm_public_ip.airflow.ip_address}"
 }
+
+output "databricks_workspace_uri" {
+  description = "URL of Databricks workspace"
+
+  value = "https://${azurerm_databricks_workspace.main.workspace_url}"
+}
+
+output "databricks_access_connector_id" {
+  description = "Resource ID of the access connector for the Unity Catalog storage credential"
+
+  value = azurerm_databricks_access_connector.unity.id
+}
