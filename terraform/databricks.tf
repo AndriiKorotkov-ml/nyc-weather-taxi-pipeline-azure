@@ -30,3 +30,10 @@ resource "azurerm_role_assignment" "databricks_lake" {
   principal_id         = azurerm_databricks_access_connector.unity.identity[0].principal_id
   principal_type       = "ServicePrincipal"
 }
+
+resource "azurerm_role_assignment" "databricks_developer" {
+  scope                = azurerm_storage_account.lake.id
+  role_definition_name = "Storage Blob Delegator"
+  principal_id         = azurerm_databricks_access_connector.unity.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+}
