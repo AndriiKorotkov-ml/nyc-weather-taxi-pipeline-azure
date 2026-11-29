@@ -5,7 +5,7 @@ FROM (
     SELECT *,
     _metadata.file_path as _source_file,
     current_timestamp() as _ingested_at
-    FROM <BUCKET>
+    FROM 'abfss://lake@andriinyctaxilake.dfs.core.windows.net/bronze/weather/'
 )
 FILEFORMAT = JSON
 PATTERN = "*/*/*/*.json"
