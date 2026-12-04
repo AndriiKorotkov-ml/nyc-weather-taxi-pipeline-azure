@@ -601,7 +601,6 @@ The migration kept the pipeline design and replaced only the cloud layer.
 | Compute host | EC2 | Azure Linux VM |
 | Firewall | Security group | Network security group |
 | Fixed public IP | none (changed on stop/start) | static Standard public IP |
-| Databricks SQL compute | classic/pro warehouse | serverless SQL warehouse |
 | Terraform | `aws` provider, S3 state with lock file | `azurerm` provider, Azure Blob state with lease locking |
 
 Issues found during the migration:
@@ -610,7 +609,7 @@ Issues found during the migration:
 - **Eventual consistency.** Recreating a resource group with the same name in a new region produced about 15 minutes of 404 responses from Azure Resource Manager. The fix was `terraform import` for a resource that dropped out of state, and `terraform untaint` instead of destroying.
 - **Replacement blind spot.** A subnet referencing its VNet by name was not planned for replacement when the VNet moved regions; `-replace` was required.
 - **Unity Catalog on serverless** needs `Storage Blob Delegator` at account level in addition to the container-level data role.
-- **ANSI typing on serverless.** A dbt `accepted_values` test on a boolean column compared it to quoted strings. The old warehouse accepted that through implicit casting; serverless did not. The fix was `quote: false`.
+- **Strict ANSI typing.** A dbt `accepted_values` test on a boolean column compared it to quoted strings (`'true'`, `'false'`), and the serverless SQL warehouse rejected the boolean-to-string comparison. The fix was `quote: false`, so the values are compared as booleans; the same fix went into the AWS version.
 - **Token scopes.** Databricks personal access tokens are scoped: dbt needs `sql`, and Airflow needs `jobs`.
 - **Silent tests.** Two dbt YAML entries named models that did not exist (`silver_yellow_trips`, `gold_weather_code`), so 15 column tests never ran, in the AWS version too. After renaming them to the real models, all tests pass.
 
